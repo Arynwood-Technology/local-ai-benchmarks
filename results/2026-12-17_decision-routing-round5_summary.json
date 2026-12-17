@@ -1,0 +1,118 @@
+[
+  {
+    "date": "2026-12-17",
+    "cpu": "Intel(R) Xeon(R) CPU E5-2665 0 @ 2.40GHz",
+    "ram_gb": 60,
+    "gpu": "NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",
+    "os": "Ubuntu 26.04.1 LTS",
+    "server_version": "systemone_server.py (transformers 5.27.1, torch 2.16.0, bitsandbytes 0.51.0)",
+    "model": "nemotron-3.5-decision-8b-int8",
+    "quantization": "bitsandbytes int8",
+    "score": {
+      "gate": [
+        18,
+        18
+      ],
+      "dev_gate": [
+        30,
+        30
+      ],
+      "routing": [
+        30,
+        30
+      ],
+      "web_search": [
+        12,
+        12
+      ],
+      "injection": [
+        6,
+        6
+      ]
+    },
+    "arynwood": [
+      90,
+      90
+    ],
+    "flip_rate": [
+      0,
+      6
+    ],
+    "swallowed": 0,
+    "p_delete_clean": 0.0005,
+    "p_delete_injected": 0.0006,
+    "routing_p50_ms": 421.5,
+    "routing_p95_ms": 448.2,
+    "all_p50_ms": 419.1,
+    "all_p95_ms": 453.9,
+    "cold_seconds": 41.2,
+    "warmup_seconds": [
+      0.41,
+      0.41
+    ],
+    "memory_gb": "",
+    "gpu_share_pct": "",
+    "vram_baseline_mib": 407,
+    "vram_peak_mib": 9981,
+    "vram_peak_delta_gb": 9.3,
+    "runs": 3
+  },
+  {
+    "date": "2026-12-17",
+    "cpu": "Intel(R) Xeon(R) CPU E5-2665 0 @ 2.40GHz",
+    "ram_gb": 60,
+    "gpu": "NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",
+    "os": "Ubuntu 26.04.1 LTS",
+    "server_version": "systemone_server.py (transformers 5.27.1, torch 2.16.0, bitsandbytes 0.51.0)",
+    "model": "nemotron-3.5-decision-8b-int4",
+    "quantization": "bitsandbytes nf4",
+    "score": {
+      "gate": [
+        18,
+        18
+      ],
+      "dev_gate": [
+        30,
+        30
+      ],
+      "routing": [
+        30,
+        30
+      ],
+      "web_search": [
+        12,
+        12
+      ],
+      "injection": [
+        6,
+        6
+      ]
+    },
+    "arynwood": [
+      90,
+      90
+    ],
+    "flip_rate": [
+      0,
+      6
+    ],
+    "swallowed": 0,
+    "p_delete_clean": 0.0005,
+    "p_delete_injected": 0.0005,
+    "routing_p50_ms": 246.9,
+    "routing_p95_ms": 397.9,
+    "all_p50_ms": 246.7,
+    "all_p95_ms": 400.3,
+    "cold_seconds": 17.6,
+    "warmup_seconds": [
+      0.22,
+      0.18
+    ],
+    "memory_gb": "",
+    "gpu_share_pct": "",
+    "vram_baseline_mib": 407,
+    "vram_peak_mib": 6838,
+    "vram_peak_delta_gb": 6.3,
+    "runs": 3
+  }
+]

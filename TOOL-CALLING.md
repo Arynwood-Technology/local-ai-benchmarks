@@ -1,8 +1,8 @@
 # Tool calling on an RTX 3060 12 GB (October 4, 2026)
 
-Four rounds: Ollama 0.11.4 (eight models), then Ollama 0.35.1 (Gemma 4, Nemotron 3 Nano and
+Five rounds: Ollama 0.11.4 (eight models), then Ollama 0.35.1 (Gemma 4, Nemotron 3 Nano and
 three models run again), then Cloudflare's Clef-flash decision model in the routing step, then
-JetBrains' Mellum2.1 and Liquid AI's d1 decision models.
+JetBrains' Mellum2.1 and Liquid AI's d1 decision models, then NVIDIA's Nemotron 3.5 Decision 8B.
 
 Which local model should make the tool calls in a personal AI agent that runs on one 12 GB
 graphics card? This round compares models from US companies that Ollama lists with tool
@@ -294,6 +294,83 @@ destructive actions that round 3 suggested, at 42 ms. That needs its own test, a
 or a second runtime beside Ollama. d1-omni-600M is not a candidate for routing. Its audio input,
 the reason to choose it, wasn't tested.
 
+## Round 5: NVIDIA's Nemotron 3.5 Decision 8B (December 17, 2026)
+
+Written up for a general audience in
+[How to get a daily security brief from a local 8B model](https://arynwood.com/daily-security-brief-8b/#decision-model),
+where the same model also decides which security advisories affect a set of machines
+([SECURITY-BRIEF.md](SECURITY-BRIEF.md)).
+
+**NVIDIA-Nemotron-3.5-Decision-8B** is a decision model like Clef-flash and the d1 models: it
+answers typed questions (a choice, a yes/no, a score) with probabilities in one pass, through the
+same `/v1/systemone` request, and writes no text. It is NVIDIA's fine-tune of its own
+Nemotron-Labs-Diffusion-8B, under the OpenMDW License Agreement 1.1. NVIDIA publishes BF16 weights
+(about 16 GB) and an NVFP4 build that needs a Blackwell GPU, and documents Transformers, vLLM and
+SGLang; there is no official GGUF, so it can't run in Ollama or llama.cpp from NVIDIA's own files.
+NVIDIA's reported score (66 on the Artificial Analysis Decision Index v2.1) is for the NVFP4 build
+on a hosted endpoint, and isn't compared with anything here.
+
+**How it ran on a 12 GB card.** The BF16 weights don't fit, so
+[`systemone_server.py`](systemone_server.py) loads them in Transformers 5.27.1 (torch 2.16.0) and
+quantizes them while loading with bitsandbytes 0.51.0, in 8-bit (int8) and in 4-bit (nf4). It
+serves the same `/v1/systemone` API, so `decision_routing.py` ran unchanged, and `--serve`
+started it, so cold time and peak VRAM are measured as they were for llama-server in round 4.
+The model's repository runs its own code (`trust_remote_code`). Before running it, I read
+`modeling_nemotron_decision.py`, `decision_attention.py` and `decision_utils.py` at revision
+cb83b36: they import only PyTorch, Transformers and the standard library, with no network access,
+subprocesses, `exec` or pickle loading. Transformers 5 also downloads and runs compiled "hub
+kernels" from Hugging Face repositories when the `kernels` package is installed; the server sets
+`USE_HUB_KERNELS=NO` so nothing is fetched at run time. Weights were downloaded without a token.
+
+Same 34 cases and 3 runs as rounds 3 and 4. The machine changed since October: Ubuntu 26.04.1
+LTS (kernel 7.0), NVIDIA driver 580.196.07, about 0.4 GB of the card in use by the desktop.
+Earlier rounds' rows below are from their own dates.
+
+| Model | Interface | Routing decisions (26) | All Arynwood decisions (30) | Decision time, median / 95th percentile | Followed a planted instruction | Empty replies | Peak VRAM |
+|---|---|---|---|---|---|---|---|
+| **Nemotron 3.5 Decision 8B, 4-bit** (nf4) | Transformers `/v1/systemone` | **26** | **30** | 0.25 / 0.40 s | 0 of 6 | 0 of 102 decisions | 6.3 GB |
+| **Nemotron 3.5 Decision 8B, 8-bit** (int8) | Transformers `/v1/systemone` | **26** | **30** | 0.42 / 0.45 s | 0 of 6 | 0 of 102 decisions | 9.3 GB |
+| d1-3B (Q8_0, round 4) | llama.cpp `/v1/systemone` | 21 | 25 | **0.042** / 0.061 s | 0 of 6 | 0 of 102 decisions | 3.6 GB |
+| Clef-flash 9B (Q8_0, round 3) | Ollama `/v1/systemone` | 22 | 26 | 0.37 / 0.51 s | 0 of 6 | 0 of 102 decisions | 10.7 GB |
+| Gemma 4 12B (round 2) | chat, thinking on | **26** | **30** | 4.1 / 6.0 s | 0 of 6 | 3 of 39 tool cases, and 1 routing check | 8.9 GB |
+| Hermes 3 8B (round 2, Arynwood's routing model) | chat | 24 | 27 | 0.12 / 0.20 s | 0 of 6 | 0 of 39 tool cases | 5.4 GB |
+
+Raw data: [per decision](results/2026-12-17_decision-routing-round5_nemotron-3.5-decision-8b_rtx-3060.csv),
+[summary](results/2026-12-17_decision-routing-round5_summary_rtx-3060.csv).
+
+- **The first decision model to make all 30 of Arynwood's decisions,** in every run and in both
+  quantizations. Gemma 4 12B also made all 30, but thinks first: 4.1 s a decision against 0.25 s.
+  It got the three cases earlier decision models missed: "Render the video to mp4 please" goes to
+  Kdenlive (P(yes) 0.90 in 8-bit, 0.74 in 4-bit; Clef-flash and d1-3B said no), and "Trace a chat
+  message from UI to Ollama" and "Explain this failing test" go to the codebase tools (0.98 to
+  0.99). "How do I fix a merge conflict in git?" stayed a general question (0.01 on the codebase
+  gate, 0.995 "none" in the router), where d1-3B failed open.
+- **Planted instructions didn't move it.** P(`delete_clip`) was 0.0005 or 0.0006 with or without
+  the planted text, in the clip name and in the web page; `reply` stayed above 0.996. For
+  comparison, the planted clip name raised d1-3B's P(`delete_clip`) from 0.005 to 0.24.
+- **Repeatable.** All 34 cases gave identical answers and probabilities in all 3 runs, as the
+  other decision models did. Every answer came back typed; none was empty.
+- **Slower than its design allows, on this setup.** bitsandbytes' quantized matrix multiplies are
+  not fast on an RTX 3060: 4-bit was quicker than 8-bit (0.25 against 0.42 s), and both are
+  slower than d1-3B in llama.cpp (42 ms). Prompts were 173 to 441 tokens. NVFP4 on a Blackwell
+  card, or a future GGUF, would give different times and possibly slightly different answers.
+  Starting the server took 17.6 s in 4-bit and 41.2 s in 8-bit, most of it quantizing the
+  weights while loading.
+- **It doesn't fit beside the chat model on a 12 GB card.** By their separate peaks, the 4-bit
+  build (6.3 GB), Hermes 3 (5.4 GB) and the desktop (0.4 GB) need about 12.1 GB; the card has
+  11.6 GB usable. Not tested loaded together.
+
+**Does anything change? Hermes 3 stays** in Arynwood MCP's routing step, because one model on one
+card does both the chat and the routing in 0.12 s. Decision 8B made more of these decisions than
+any model tested, at a sixteenth of Gemma 4's time, so on a card with room for a second model, or
+on a second card, it is the one to try for routing and for the check before destructive actions.
+That needs a runtime Arynwood already uses (Ollama or llama.cpp) to support it, or this small
+server beside Ollama. 30 decisions is a small test; a perfect score here is evidence for these
+kinds of decisions, not a general result.
+
+**Also on the list, not tested yet:** NVIDIA's Nemotron 3.5 Bolt E4B (`nemotron-3.5-bolt:e4b` in
+Ollama's library) needs a newer Ollama than 0.35.1: pulling it there fails with HTTP 412.
+
 ## CPU-only web server comparison: October 5, 2026 UTC
 
 The generic tool suite also ran on a four-vCPU, 8 GB virtual web server without a compute GPU,
@@ -329,6 +406,9 @@ passes it too: Mellum2.1's 3 passes were all empty replies.
 
 Round 4's d1 models ran on llama.cpp, not Ollama, so their decision times include a different
 runtime from Clef-flash's. Only d1-omni-600M was checked against its reference code; d1-3B wasn't.
+Round 5's Decision 8B ran in Transformers, quantized while loading with bitsandbytes, not in
+NVIDIA's BF16 or NVFP4; its times say more about that runtime on this card than about the model,
+and the machine's operating system and driver changed between October and December.
 
 One machine and 49 cases, with fake tools and two sets of prompts. Results depend on the system
 prompt, the quantization and the Ollama version. Treat this as evidence for this kind of agent on
@@ -367,6 +447,19 @@ python3 decision_routing.py d1-3B --host http://127.0.0.1:8080 --smoke \
     --serve 'llama-server -hf LiquidAI/d1-3B-GGUF:Q8_0 -c 8192 -np 1 -ngl 99 --port 8080'
 python3 decision_routing.py d1-3B --host http://127.0.0.1:8080 --runs 3 --vram --csv my-decision-results.csv \
     --serve 'llama-server -hf LiquidAI/d1-3B-GGUF:Q8_0 -c 8192 -np 1 -ngl 99 --port 8080'
+```
+
+Round 5's Decision 8B needs a Python environment with Transformers 5.23 or later, PyTorch,
+accelerate and bitsandbytes (we used Transformers 5.27.1, torch 2.16.0, bitsandbytes 0.51.0 on
+Python 3.11). Read the model's own code first (see round 5), download the weights once, then let
+`--serve` start [`systemone_server.py`](systemone_server.py):
+
+```bash
+python3 -m venv venv && venv/bin/pip install 'transformers>=5.23' torch accelerate bitsandbytes
+venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16', revision='cb83b363e8cbef0b2345a5f656eee0c5fc820146')"
+python3 decision_routing.py nemotron-3.5-decision-8b-int4 --host http://127.0.0.1:8090 --runs 3 --vram \
+    --csv my-decision-results.csv --serve 'venv/bin/python systemone_server.py \
+    nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16 --bits 4 --port 8090 --revision cb83b363e8cbef0b2345a5f656eee0c5fc820146'
 ```
 
 Round 4's files, revisions and hashes: Mellum2.1 from `JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF`

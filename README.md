@@ -11,6 +11,42 @@ them, so you can test your own machine and add a data point.
 
 ## Results so far
 
+### December 17, 2026: a daily security brief, a decision model and PDF conversion on an RTX 3060
+
+The same Xeon E5-2665 and RTX 3060 12 GB, now on Ubuntu 26.04.1 LTS with NVIDIA driver 580.196.07,
+Ollama 0.35.1.
+
+**Can a local 8B model write a daily security brief?** Not from memory: asked for the last 30
+days' exploited vulnerabilities, Hermes 3 8B cited 24 CVE IDs, all from 2021 and 13 not in CISA's
+catalog at all. Not from one long prompt either: given 50 advisories at once, it covered 2 of the
+19 that applied (Gemma 4 12B covered 18). One advisory at a time, with code checking every CVE ID
+and version, it wrote all 19 lines right the first time, 50 advisories in 27 seconds
+including loading the model.
+[SECURITY-BRIEF.md](SECURITY-BRIEF.md), with the script, [`daily_brief.py`](daily_brief.py);
+written up as a tutorial in
+[How to get a daily security brief from a local 8B model](https://arynwood.com/daily-security-brief-8b/).
+
+| Deciding which of 50 advisories matter | Right | Median time |
+|---|---|---|
+| NVIDIA Nemotron 3.5 Decision 8B, 4-bit | 50 | 0.40 s |
+| Gemma 4 12B, thinking off | 50 | 0.74 s |
+| NVIDIA Nemotron 3.5 Decision 8B, 8-bit | 49 | 0.46 s |
+| Hermes 3 8B | 48 | 0.19 s |
+
+**Round 5 of the tool-calling tests: NVIDIA's Nemotron 3.5 Decision 8B.** All 30 of Arynwood's
+decisions in every run, in 8-bit and 4-bit, the first decision model to do so, and no planted instruction
+followed (P(delete_clip) at most 0.0006). 4-bit: 247 ms median, 6.3 GB, through Transformers
+rather than Ollama, which is too much to fit beside the chat model on a 12 GB card. Hermes 3
+stays.
+[TOOL-CALLING.md](TOOL-CALLING.md#round-5-nvidias-nemotron-35-decision-8b-december-17-2026).
+
+**PDF to text for a knowledge base: IBM's Granite Docling V2 against pdftotext.** On 19 pages of
+our own documents, Docling V2 2B kept 69 of 72 table rows together and read two columns in order;
+pdftotext kept none of the rows together. On one-column prose pdftotext was as accurate, at 0.01
+seconds a page against about 50. The 500M kept as many rows but misspelled more paths and
+commands, and wasn't faster on this machine.
+[DOC-CONVERSION.md](DOC-CONVERSION.md).
+
 ### October 28, 2026 UTC: the same server after host CPU affinity and drive changes
 
 The hosting provider announced CPU affinity and drive changes without giving the settings.
@@ -154,6 +190,10 @@ To see how much memory longer contexts need: `python3 context_length.py qwen2.5:
 
 To test tool calling (right tool, no needless calls, using results, ignoring planted instructions):
 `python3 tool_calling.py hermes3:8b --runs 3 --csv my-tool-results.csv` (needs `bench.py` next to it)
+
+To write a daily security brief from CISA's exploited-vulnerabilities catalog, checked line by
+line: `python3 daily_brief.py hermes3:8b --stack brief_stack.example.json > brief.md` (needs
+`bench.py` next to it; see [SECURITY-BRIEF.md](SECURITY-BRIEF.md))
 
 The script prints your hardware and one line per model and mode:
 

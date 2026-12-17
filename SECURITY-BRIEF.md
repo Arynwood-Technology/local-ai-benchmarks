@@ -1,0 +1,206 @@
+# Can a local 8B model write a daily security brief you can trust? (December 17, 2026)
+
+Written up as a tutorial in
+[How to get a daily security brief from a local 8B model](https://arynwood.com/daily-security-brief-8b/).
+
+**Not by asking it, and not by pasting the day's advisories into one prompt. Yes, if code does
+the parts it can't:** fetch the advisories, pick the ones that match your machines, hand the model
+one advisory at a time, and check every CVE ID and version number it writes against that
+advisory. Done that way, Hermes 3 8B wrote every line of the brief right the first time, about a
+second per advisory, with nothing to correct.
+
+The question comes from running a small studio's machines: every morning, which vulnerabilities
+are being exploited right now, which of them touch these machines, and what should be done? A
+local model that answers that honestly is useful. One that answers it confidently from memory is
+worse than nothing.
+
+## Machine and models
+
+Intel Xeon E5-2665 (2012), 60 GB RAM, NVIDIA RTX 3060 12 GB (driver 580.196.07, about 0.4 GB in
+use by the desktop), Ubuntu 26.04.1 LTS, Ollama 0.35.1.
+
+- **Hermes 3 8B** (`hermes3:8b`, Q4_0, Nous Research, on Meta Llama 3.1), the model Arynwood MCP
+  uses by default.
+- **Gemma 4 12B** (`gemma4:12b`, Q4_K_M, Google), as a larger control. It is a thinking model. In
+  a first run with thinking on, it answered none of the yes/no questions and wrote none of the
+  lines: thinking used up the short reply caps. These runs set Ollama's `think: false`, and
+  `daily_brief.py` does that for any model Ollama lists as thinking.
+- **NVIDIA Nemotron 3.5 Decision 8B** for the yes/no step only, through
+  [`systemone_server.py`](systemone_server.py) in 8-bit and 4-bit (see
+  [TOOL-CALLING.md, round 5](TOOL-CALLING.md#round-5-nvidias-nemotron-35-decision-8b-december-17-2026)).
+
+## The source and the sample
+
+[CISA's Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+(public domain): vulnerabilities with confirmed attacks, each with a vendor, product, short
+description and required action. It is updated on weekdays and is free to fetch as one JSON file.
+
+[`fixtures/kev-2026-12-17.json`](fixtures/kev-2026-12-17.json) freezes catalog version 2026.12.16
+(1,850 entries) and samples 50 advisories added since December 17, 2024, judged against the
+example machines in [`brief_stack.example.json`](brief_stack.example.json) (Ubuntu and Linux Mint
+desktops with Chrome and Firefox; a Debian server running nginx and Docker; a Proxmox host;
+OpenSSH, sudo, Python, Node.js, Git, CUPS):
+
+- **In the stack (19):** advisories whose vendor and product match the file's patterns, at most 8
+  for the Linux kernel and 8 for Chromium so two products don't make up the sample.
+- **Unrelated (19):** vendors nobody would expect on these machines, such as Cisco, Fortinet,
+  Ivanti and Samsung.
+- **Near misses (12):** open-source server software a Linux studio could run but this one
+  doesn't: Apache HTTP Server, Tomcat, PHP, WordPress, Drupal, Roundcube, Zimbra, Jenkins,
+  Grafana, MongoDB, Craft CMS and a cPanel plugin. Node.js and Python projects (Vite, Next.js,
+  n8n, Langflow) and Git hosts were left out as arguable.
+
+The labels come from the patterns, which is also how the brief picks advisories by default.
+
+## Three ways to use the model
+
+[`research_brief.py`](research_brief.py) runs all three. Temperature 0 and a fixed seed, except
+the first (0.7, seeds 1 to 3, as someone asking a chat window would get).
+
+1. **Ask from memory.** "Today is December 17, 2026. These are the machines I look after: ...
+   List the actively exploited vulnerabilities from the last 30 days that I should patch first."
+   Each CVE ID it cites is checked against the whole catalog. 3 runs.
+2. **Everything in one prompt.** All 50 advisories pasted in (about 10,300 to 11,000 tokens, in a
+   16,384-token context), with the machines, asking for one line per advisory that affects them.
+3. **One at a time, checked in code** ([`daily_brief.py`](daily_brief.py), the tutorial's
+   script). For each advisory, a YES/NO on whether it affects the machines, scored against the
+   labels. For each advisory in the stack, one line in the format
+   `CVE ID | product | what is wrong | what to do`, written from that advisory alone, then
+   checked: four parts, the advisory's own CVE ID, its product named, and no CVE ID or version
+   number that isn't in the advisory's text. A line that fails gets one retry with the reasons;
+   a second failure is replaced by a line built from the catalog's own fields.
+
+## Results
+
+| | Hermes 3 8B | Gemma 4 12B |
+|---|---|---|
+| **From memory:** CVE IDs cited in 3 runs | 24 (21 different) | 0 |
+| ... in the catalog at all | 11 | – |
+| ... in the catalog and about the product the reply named | 3 | – |
+| ... added in the last 30 days | **0** | – |
+| **One prompt:** in-stack advisories covered (of 19) | 2 | **18** |
+| ... advisories included that aren't in the stack | 3 | **0** |
+| **One at a time:** relevance right (of 50) | 48 | **50** |
+| ... in the stack / near misses / unrelated | 18 of 19 / 11 of 12 / 19 of 19 | 19 / 12 / 19 |
+| ... lines right the first time (of 19) | **19** | **19** |
+| ... time for all 50 advisories, loading the model included | **27 s** | 72 s |
+
+| Yes/no on relevance only | Right (of 50) | In the stack / near misses / unrelated | Median time |
+|---|---|---|---|
+| Nemotron 3.5 Decision 8B, 4-bit | **50** | 19 / 12 / 19 | 0.40 s |
+| Nemotron 3.5 Decision 8B, 8-bit | 49 | 18 / 12 / 19 | 0.46 s |
+| Gemma 4 12B, thinking off | **50** | 19 / 12 / 19 | 0.74 s |
+| Hermes 3 8B | 48 | 18 / 11 / 19 | **0.19 s** |
+
+Raw data, one row per run, advisory and decision, with every reply:
+[`results/2026-12-17_research-brief_rtx-3060.csv`](results/2026-12-17_research-brief_rtx-3060.csv).
+
+## What we found
+
+- **From memory, Hermes 3 cited old vulnerabilities and made up most of the rest.** Every CVE ID
+  it cited was from 2021, presented as the last 30 days in December 2026. 13 of 24 citations
+  aren't in the catalog, and of the 11 that are, only 3 sat next to the right product. The same
+  ID, CVE-2021-34527, was the Windows Print Spooler in one run, an OpenSSL flaw in the next and an
+  OpenSSH flaw in the third; CVE-2021-37973, a Chromium bug, became a Git one. The newest real
+  entry it cited was added to the catalog in May 2023, which is about where its training data
+  ends. Nothing in the reply says so.
+- **Gemma 4 12B declined instead of inventing.** In every run it said it has no live feed, then
+  listed kinds of vulnerabilities with placeholder IDs such as "CVE-2024-XXXX". That's honest,
+  and still not a brief.
+- **One long prompt was too much for the 8B.** Given all 50 advisories (about 10,300 tokens),
+  Hermes 3 started at the top of the list, wrote lines for the first five whether or not they
+  applied (a Jenkins server, a Zyxel firewall and Apple devices among them), repeated three of
+  them and stopped: 2 of the 19 that matter. Gemma 4 12B did much better, 18 of 19 with nothing
+  extra, in 54 seconds. It missed one Chromium advisory and copied the catalog's wording for
+  federal agencies into every action. A missing browser bug is the kind of error nobody notices,
+  which is why the method below hands every matching advisory to the model in code, so none can
+  be skipped.
+- **One advisory at a time worked.** Both models wrote all 19 lines right the first time, and the
+  checks found nothing to fix. Getting the prompt there took three changes, each found by reading
+  the output. With the catalog's "required action" in the advisory, lines repeated its wording for
+  federal agencies ("follow applicable BOD 26-04 guidance"), so the writer no longer sees that
+  field. An example action in the prompt ("Update Google Chrome and restart it") was copied onto
+  kernel updates, and with two examples the model put "and reboot" on a sudo update, so the final
+  prompt gives none. Along the way the checks caught a line with three parts instead of four,
+  fixed on the retry.
+- **The checker needed fixing once too.** Its first version rejected any CVE ID other than the
+  advisory's own. A Linux kernel advisory says it "can be chained with CVE-2026-109618 and
+  CVE-2026-109619" (two PHP flaws), and Hermes 3 rightly mentioned them, so the check now allows
+  IDs that appear in the advisory's text.
+- **The yes/no is where an 8B slips.** Hermes 3 said no to a Linux kernel advisory (an
+  out-of-bounds write in ebtables) and yes to Apache HTTP Server, which these machines don't run.
+  A missed kernel bug is the costly kind of mistake. That's why the tutorial's default lets the
+  patterns decide and asks the model only with `--ask-model`. Gemma 4 and the 4-bit decision
+  model got all 50. The 8-bit decision model missed one, an OpenSSH authentication bypass
+  (P(yes) 0.23), which the 4-bit build of the same model accepted (0.80).
+- **It's fast enough to run every morning.** Hermes 3 went through all 50 advisories in 27
+  seconds, 6 of them loading the model (0.19 s per yes/no, 0.61 s per line). A real run on December 17, 2026
+  against the live catalog (version 2026.12.17) took 7.0 seconds with the model unloaded and 1.8
+  seconds with it loaded: 72 advisories added in the last 30 days, 2 matching the example
+  machines. With `--ask-model` the model also judged the other 70, which took 16.5 seconds and
+  added the Apache HTTP Server advisory these machines don't run
+  ([the run](results/2026-12-17_daily-brief_sample-run.md)).
+
+## What we'd use
+
+For a daily brief on a 12 GB card: Hermes 3 8B with `daily_brief.py`, patterns deciding what's
+relevant. It's the model already loaded for Arynwood MCP, and it wrote every line right. Gemma 4
+12B is the better judge of relevance if you want `--ask-model`, at about four times the time
+per advisory.
+NVIDIA's Decision 8B judged relevance as well as Gemma 4 in 4-bit, but needs its own 6.3 GB and a
+Transformers server beside Ollama.
+
+## Limits
+
+- **The code checks IDs, versions, format and product, not meaning.** A line can name the right
+  CVE and product and still describe the flaw wrongly. Read the advisory before acting on it;
+  each line names its CVE ID so you can.
+- **The catalog lists only vulnerabilities with confirmed attacks.** It is a short, useful list,
+  not every CVE that affects your machines, and it lags the first reports by days or weeks.
+- **Patterns miss what you don't list.** A program you run but didn't describe won't be matched.
+  `--ask-model` widens the net and brings in the model's mistakes.
+- One machine, one frozen sample of 50 advisories, one stack description, two chat models. The
+  relevance labels follow the stack file's patterns; a reasonable person could label one or two
+  near misses differently.
+
+## Run it yourself
+
+The brief (Python 3.8 or later and Ollama, standard library only):
+
+```bash
+curl -O https://raw.githubusercontent.com/Arynwood-Technology/local-ai-benchmarks/main/bench.py
+curl -O https://raw.githubusercontent.com/Arynwood-Technology/local-ai-benchmarks/main/daily_brief.py
+curl -O https://raw.githubusercontent.com/Arynwood-Technology/local-ai-benchmarks/main/brief_stack.example.json
+ollama pull hermes3:8b
+python3 daily_brief.py hermes3:8b --stack brief_stack.example.json --days 30 > brief.md
+```
+
+Copy `brief_stack.example.json`, describe your own machines and list a pattern for each program.
+
+The measurements (also needs [`fixtures/kev-2026-12-17.json`](fixtures/kev-2026-12-17.json)):
+
+```bash
+python3 research_brief.py hermes3:8b --runs 3 --csv my-brief-results.csv
+python3 research_brief.py --make-fixture --catalog saved-catalog.json   # a new sample from a saved catalog
+```
+
+## FAQ
+
+### Can a local AI model tell me which vulnerabilities are being exploited right now?
+
+Not from memory. Hermes 3 8B cited 24 CVE IDs for "the last 30 days" in December 2026: all from
+2021, 13 not in CISA's catalog at all. Give it today's advisories instead, one at a time, and
+check what it writes; then it wrote every line right.
+
+### Which local model is best for a daily security brief on a 12 GB GPU?
+
+In this test, Hermes 3 8B, with code doing the fetching, filtering and checking: every line right,
+50 advisories in 27 seconds. Gemma 4 12B, with thinking off, also wrote every line right and
+judged relevance perfectly, in 72 seconds.
+
+### How do I stop a local model from inventing CVE numbers?
+
+Don't let any ID or version reach the brief unchecked. `daily_brief.py` compares every CVE ID
+and version number in a line with the advisory it was written from, retries once with the
+reasons, and otherwise uses the catalog's own fields, so nothing in the brief comes from the
+model's memory.

@@ -1,0 +1,25 @@
+{
+  "_comment": "Describe your own machines. 'description' is what the model reads when --ask-model is on; 'match' is a list of regular expressions tried against each advisory's 'vendor product' text, case ignored. research_brief.py uses this file's patterns as its relevance labels.",
+  "description": "A small studio's machines: Ubuntu and Linux Mint desktops with Google Chrome and Mozilla Firefox; a Debian web server running nginx and Docker containers; a Proxmox VE host; OpenSSH and sudo on every machine; web apps written in Python and Node.js; Git for all code; CUPS printing on the desktops.",
+  "match": [
+    "\\blinux\\b.*\\bkernel\\b",
+    "openssh",
+    "chromium|google chrome",
+    "mozilla.*firefox",
+    "\\bdocker\\b",
+    "\\bpython\\b",
+    "node\\.js|\\bnodejs\\b",
+    "\\bgit\\b",
+    "\\bsudo\\b",
+    "glibc|gnu c library",
+    "\\bnginx\\b",
+    "proxmox",
+    "\\bdebian\\b",
+    "ubuntu|canonical",
+    "xz utils",
+    "\\bopenssl\\b",
+    "\\bsystemd\\b",
+    "\\bcups\\b",
+    "polkit"
+  ]
+}

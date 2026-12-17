@@ -21,6 +21,9 @@ KINDS = {
     "tool_calling": "Tool calling: one row per test case and run, with the tools called and the reply",
     "decision_routing": "Decision routing: one row per routing case and run for small decision models",
     "app_evals": "Arynwood MCP live evals: one row per eval test",
+    "security_brief": "Daily security brief from CISA's exploited-vulnerabilities catalog: one row per recall run, "
+                      "one-prompt brief or advisory, scored against the catalog",
+    "doc_conversion": "PDF to text for a knowledge base: one row per method and document, scored against the source",
 }
 
 
@@ -34,6 +37,10 @@ def kind(header):
         return "decision_routing"
     if {"suite", "test", "outcome"} <= h:
         return "app_evals"
+    if {"mode", "fixture", "said_relevant"} <= h:
+        return "security_brief"
+    if {"method", "document", "table_rows"} <= h:
+        return "doc_conversion"
     return None
 
 
@@ -117,6 +124,18 @@ def card(tables):
     l3_gpu = speed(s, "E5-2665", "llama3.2:3b", "gpu", date="2026-09-22")
     q7_cpu = speed(s, "E5-2665", "qwen2.5:7b-instruct", "cpu", date="2026-09-22")
     assert round((mint / win - 1) * 100) == 37 and round(l3_gpu / l3_cpu, 1) == 6.1
+    sb = [r for r in tables["security_brief"] if r["model"] == "hermes3:8b"]
+    cited = sum(int(r["cited"]) for r in sb if r["mode"] == "recall")
+    not_in = sum(int(r["not_in_kev"]) for r in sb if r["mode"] == "recall")
+    written = [r for r in sb if r["mode"] == "pipeline" and r["outcome"]]
+    first = sum(r["outcome"] == "first" for r in written)
+    docs = tables["doc_conversion"]
+
+    def rows_kept(method):
+        kept = [tuple(map(int, r["table_rows"].split("/"))) for r in docs if r["method"] == method]
+        return sum(a for a, _ in kept), sum(b for _, b in kept)
+    dl_rows, pt_rows = rows_kept("ibm-granite/granite-docling-v2-2b"), rows_kept("pdftotext")
+    assert cited and not_in > cited / 2 and first == len(written) and dl_rows[0] > pt_rows[0]
     configs = "\n".join(f"- config_name: {k}\n  data_files: data/{k}.csv" + ("\n  default: true" if k == "speed" else "")
                         for k in KINDS if tables[k])
     kinds = "\n".join(f"- `{k}` ({len(tables[k])} rows): {d}" for k, d in KINDS.items() if tables[k])
@@ -135,6 +154,8 @@ tags:
 - linux
 - tool-calling
 - llama.cpp
+- security
+- document-conversion
 size_categories:
 - 1K<n<10K
 configs:
@@ -157,6 +178,13 @@ open [`bench.py`](https://github.com/Arynwood-Technology/local-ai-benchmarks) sc
   machine ({l3_gpu / l3_cpu:.1f}x). Models up to 14B fit on the card. [What can an RTX 3060 12GB run?](https://arynwood.com/rtx-3060-12gb-local-llm/)
 - Without a GPU, that 2012 Xeon ran Llama 3.2 3B at {l3_cpu} tokens/s and Qwen2.5 7B at {q7_cpu}; most people
   read about 5 tokens/s. [Local AI without a GPU](https://arynwood.com/local-ai-cpu-only.html)
+- Asked from memory for the last 30 days' exploited vulnerabilities, Hermes 3 8B cited {cited} CVE IDs, {not_in}
+  of them not in CISA's catalog at all. Given one advisory at a time, with code checking every ID and version,
+  it wrote {first} of {len(written)} brief lines right the first time.
+  [A daily security brief from a local 8B model](https://arynwood.com/daily-security-brief-8b/)
+- Turning PDFs into text for a knowledge base, IBM's Granite Docling V2 2B kept {dl_rows[0]} of {dl_rows[1]} table rows
+  together, where pdftotext kept {pt_rows[0]}; on plain one-column text pdftotext was as accurate and thousands of times
+  faster. [DOC-CONVERSION.md](https://github.com/Arynwood-Technology/local-ai-benchmarks/blob/main/DOC-CONVERSION.md)
 
 ## Speed at a glance
 

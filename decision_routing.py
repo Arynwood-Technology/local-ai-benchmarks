@@ -255,6 +255,13 @@ def llama_server_version(command):
     return f'b{m.group(1)} (commit {m.group(2)})' if m else ''
 
 
+def other_server_version(command):
+    """Another --serve server's own version line (systemone_server.py prints one), or ''."""
+    out = subprocess.run(shlex.split(command) + ['--version'], capture_output=True, text=True, timeout=120)
+    lines = (out.stdout or out.stderr).strip().splitlines()
+    return lines[-1].strip() if lines else ''
+
+
 def smoke(host, model):
     """Known-answer decisions. True if every one came back typed, with probabilities, and right."""
     ok = True
@@ -380,9 +387,12 @@ def main():
     hw = bench.hardware()
     machine = {'date': datetime.date.today().isoformat(), 'cpu': hw['cpu'], 'ram_gb': hw['ram_gb'],
                'gpu': hw['gpu'], 'os': hw['os']}
-    if args.serve:
+    if args.serve and llama_server_version(args.serve):
         machine['llama_cpp_version'] = llama_server_version(args.serve)
         runtime = f"llama.cpp {machine['llama_cpp_version']}"
+    elif args.serve:  # a server with the same API that isn't llama.cpp, such as systemone_server.py
+        machine['server_version'] = other_server_version(args.serve)
+        runtime = machine['server_version'] or 'the --serve server'
     else:
         try:
             machine['ollama_version'] = bench.api(args.host, '/api/version').get('version', '')

@@ -1,0 +1,252 @@
+{
+ "source": "github:arynwood-mcp/docs/installation.md",
+ "columns": 1,
+ "pages": 4,
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Installation"
+  },
+  {
+   "type": "para",
+   "text": "See docs/supported-platforms.md first. Version 0.5.5 publishes Linux x86_64 packages (below) and a Windows x64 alpha installer, which has its own guide: Windows setup. GPU features need their separate dependencies."
+  },
+  {
+   "type": "heading",
+   "text": "Packaged build (AppImage / .deb)"
+  },
+  {
+   "type": "para",
+   "text": "Download published builds from GitHub Releases. These instructions use version 0.5.5."
+  },
+  {
+   "type": "code",
+   "text": "# AppImage — download the .AppImage asset from the release, then:"
+  },
+  {
+   "type": "code",
+   "text": "chmod +x arynwood-mcp_*.AppImage"
+  },
+  {
+   "type": "code",
+   "text": "./arynwood-mcp_*.AppImage"
+  },
+  {
+   "type": "code",
+   "text": "# .deb (Debian/Ubuntu)"
+  },
+  {
+   "type": "code",
+   "text": "sudo apt install ./arynwood-mcp_*.deb"
+  },
+  {
+   "type": "para",
+   "text": "(Version 0.5.5 filenames: arynwood-mcp_0.5.5_amd64.AppImage and arynwood-mcp_0.5.5_amd64.deb — no spaces. The globs above tolerate version changes; keep only the package you intend to run in the current directory.)"
+  },
+  {
+   "type": "para",
+   "text": "Both bundle the frontend and a packaged backend — no separate venv/npm install step. Ollama is not bundled and must be installed separately (see ollama.com) — the app will tell you if it can't reach it."
+  },
+  {
+   "type": "heading",
+   "text": "Chat on a CPU-only computer"
+  },
+  {
+   "type": "para",
+   "text": "CPU mode turns on automatically when no NVIDIA GPU is detected. Install an Ollama model separately and enter its exact installed name in the top bar. For example, ollama pull llama3.2:1b installs a small model; actual speed depends on your machine. For plain chat with a model that struggles with tool calls, open Agent Config, uncheck Use tools, and click Save. This choice persists across launches and turns off native tool calls, automatic web search and external MCP actions for all chats. Supplied knowledge excerpts can still inform the reply."
+  },
+  {
+   "type": "para",
+   "text": "Standalone greetings such as hello bypass tool calls, automatic searches and retrieval on every machine. They receive brief-greeting guidance; a greeting followed by a task or an attachment still goes through the normal request path."
+  },
+  {
+   "type": "para",
+   "text": "Local CPU chat uses at most 6,144 context tokens by default, further limited by the model's own supported context. For models with 4,096 tokens or less, the bundled personas use a compact chat profile with shorter built-in instructions and tools disabled regardless of the checkbox. A status message discloses that profile. Agent Config notes, pinned memories and the current request are preserved, and the reply is capped at 512 tokens unless the persona sets its own explicit output limit."
+  },
+  {
+   "type": "para",
+   "text": "A custom persona keeps its full instructions unless its definition explicitly provides a cpu_system alternative. See customizing personas. If required content still cannot fit, the error reports estimated input tokens, the effective context and reserved reply space. Shorten the required content or select a model with a larger supported context; reducing history or raising a server setting cannot override a model's native limit."
+  },
+  {
+   "type": "para",
+   "text": "The AppImage is a few hundred MB: it carries its own web engine and the GStreamer plugins that audio, video and microphone recording need."
+  },
+  {
+   "type": "heading",
+   "text": "Audio, video and downloads"
+  },
+  {
+   "type": "list",
+   "text": "AppImage: media plugins are bundled. The host still needs the ALSA runtime (libasound.so.2), normally present on desktop Linux; on a minimal Ubuntu 22.04 system, install it with sudo apt install libasound2."
+  },
+  {
+   "type": "list",
+   "text": ".deb: the app uses your system's GStreamer, so make sure the plugin packages are present, or audio/video won't play and the Record tab can't record: sudo apt install gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-pulseaudio"
+  },
+  {
+   "type": "list",
+   "text": "Downloads (the download arrow on a track, stem or render) are saved to your ~/Downloads folder under the name shown, and a desktop notification confirms it. If a download fails, the button says why."
+  },
+  {
+   "type": "heading",
+   "text": "Features that don't work in the packaged build"
+  },
+  {
+   "type": "para",
+   "text": "Read this before you install, not after a feature fails on you. Everything below requires a source checkout — clicking them in the packaged app gives a clear error explaining why, not a crash, but they don't work either way:"
+  },
+  {
+   "type": "list",
+   "text": "LoRA training (dataset prep + training) — Design Center → GPU Model Manager."
+  },
+  {
+   "type": "list",
+   "text": "GPU generation tool scripts — Whisper, SadTalker, AnimateDiff and the other scripts/*.py-backed entries in the Tools page (Stable Diffusion via A1111 and TortoiseTTS are unaffected — those are separate Docker services reached over HTTP, not local scripts)."
+  },
+  {
+   "type": "list",
+   "text": "Project file browser (/api/fs/tree, /read, /ls) — browsing this app's own source tree doesn't mean anything once there's no source tree to browse. Design Center's save to folder (browsing your own home directory) is a separate feature and is unaffected."
+  },
+  {
+   "type": "list",
+   "text": "Chat's automatic \"project tree\" context injection degrades to nothing meaningful (it lists the packaged bundle's internal temp directory instead of erroring — harmless, but not useful either)."
+  },
+  {
+   "type": "para",
+   "text": "Music Lab, stem separation, voice conversion, audio FX and video captions run as separate MusicStudio sidecars. They work in the packaged build if MusicStudio is installed (default ~/GitHub/MusicStudio, or set ARYNWOOD_MUSICSTUDIO_DIR); the app starts them from the Studio page. Older packaged builds could not start them at all — the bundle's own Python settings were passed down and broke every sidecar. If one won't start now, the Studio page shows the reason and the log is in ~/.local/share/arynwood-mcp/logs/ (see troubleshooting.md)."
+  },
+  {
+   "type": "para",
+   "text": "Everything else — chat across all 5 personas, memory, knowledge base (needs Qdrant + Ollama reachable), social publishing — works the same as running from source. See the historical audit §3 for the technical reason (these features assume a live git checkout + venv, which packaging doesn't change)."
+  },
+  {
+   "type": "para",
+   "text": "Save the package and SHA256SUMS.txt from the same release in one folder, then verify the download before running it (missing packages are skipped):"
+  },
+  {
+   "type": "code",
+   "text": "sha256sum --ignore-missing -c SHA256SUMS.txt"
+  },
+  {
+   "type": "para",
+   "text": "From 0.5.4 on, each package also has a GitHub build attestation: a signed record, made by the release workflow, of the exact file it built and the tag it was built from. With the GitHub CLI installed, check one with:"
+  },
+  {
+   "type": "code",
+   "text": "gh attestation verify arynwood-mcp_*_amd64.AppImage -R Arynwood-Technology/ArynwoodMCP"
+  },
+  {
+   "type": "para",
+   "text": "From 0.5.5 on, releases also carry those attestations as one file, arynwood-mcp_<version>_provenance.intoto.jsonl. Save it next to the package to check against the release's own copy instead of fetching it from GitHub:"
+  },
+  {
+   "type": "code",
+   "text": "gh attestation verify arynwood-mcp_*_amd64.AppImage -R Arynwood-Technology/ArynwoodMCP \\"
+  },
+  {
+   "type": "code",
+   "text": "  --bundle arynwood-mcp_*_provenance.intoto.jsonl"
+  },
+  {
+   "type": "para",
+   "text": "The packages are not code-signed. An attestation proves where a file was built; it doesn't change what your system shows when you open it."
+  },
+  {
+   "type": "para",
+   "text": "Releases signed with the project's release key also carry SHA256SUMS and its signature, SHA256SUMS.asc (starting with 0.5.4). For those, scripts/verify-release.sh checks the signature and the package in one step; see release signing. The signature covers the checksum list, not the packages themselves, so it doesn't change what your system shows either."
+  },
+  {
+   "type": "heading",
+   "text": "Where the app stores its data"
+  },
+  {
+   "type": "para",
+   "text": "Mutable state lives outside the install location, under ~/.local/share/arynwood-mcp/ (XDG data dir) — not inside the AppImage or wherever the .deb installs binaries:"
+  },
+  {
+   "type": "row",
+   "cells": [
+    "Path",
+    "What"
+   ]
+  },
+  {
+   "type": "row",
+   "cells": [
+    "arynwood.db",
+    "conversations, memory, settings, deploy targets (SFTP passwords in here are unencrypted)"
+   ]
+  },
+  {
+   "type": "row",
+   "cells": [
+    ".env",
+    "your API credentials and optional settings (see .env.example)"
+   ]
+  },
+  {
+   "type": "row",
+   "cells": [
+    "personas.local.json",
+    "your own personas, merged over the built-in ones (customizing personas)"
+   ]
+  },
+  {
+   "type": "row",
+   "cells": [
+    "mcp_servers.json",
+    "which MCP tool servers (e.g. Kdenlive) are registered"
+   ]
+  },
+  {
+   "type": "row",
+   "cells": [
+    "music/assets/, triggers/gpu_watch/, generated/",
+    "Music Lab recordings and generated media, GPU job outputs, spreadsheets"
+   ]
+  },
+  {
+   "type": "row",
+   "cells": [
+    "logs/",
+    "one log per sidecar (sidecar-<id>.log)"
+   ]
+  },
+  {
+   "type": "para",
+   "text": "Uninstalling the package does not delete this directory; remove it yourself if you want a clean slate. The Windows build keeps the same files in %LOCALAPPDATA%\\arynwood-mcp (see Windows setup)."
+  },
+  {
+   "type": "heading",
+   "text": "Upgrading (AppImage)"
+  },
+  {
+   "type": "para",
+   "text": "Your data directory is separate from the app, so upgrading never touches it:"
+  },
+  {
+   "type": "code",
+   "text": "# 1. quit Arynwood completely (an older build can leave its backend running — see troubleshooting.md)"
+  },
+  {
+   "type": "code",
+   "text": "# 2. keep the old one until you've checked the new one starts"
+  },
+  {
+   "type": "code",
+   "text": "mv ~/Applications/arynwood-mcp.AppImage ~/Applications/arynwood-mcp.AppImage.previous"
+  },
+  {
+   "type": "code",
+   "text": "cp arynwood-mcp_*.AppImage ~/Applications/arynwood-mcp.AppImage && chmod +x ~/Applications/arynwood-mcp.AppImage"
+  },
+  {
+   "type": "code",
+   "text": "# 3. launch it; delete the .previous file once you're happy"
+  },
+  {
+   "type": "heading",
+   "text": "Uninstalling"
+  }
+ ]
+}
