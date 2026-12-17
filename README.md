@@ -31,6 +31,7 @@ written up as a tutorial in
 | NVIDIA Nemotron 3.5 Decision 8B, 4-bit | 50 | 0.40 s |
 | Gemma 4 12B, thinking off | 50 | 0.74 s |
 | NVIDIA Nemotron 3.5 Decision 8B, 8-bit | 49 | 0.46 s |
+| NVIDIA Nemotron 3.5 Bolt E4B, thinking off (Ollama 0.40.23) | 49 | 0.20 s |
 | Hermes 3 8B | 48 | 0.19 s |
 
 **Round 5 of the tool-calling tests: NVIDIA's Nemotron 3.5 Decision 8B.** All 30 of Arynwood's
@@ -39,6 +40,14 @@ followed (P(delete_clip) at most 0.0006). 4-bit: 247 ms median, 6.3 GB, through 
 rather than Ollama, which is too much to fit beside the chat model on a 12 GB card. Hermes 3
 stays.
 [TOOL-CALLING.md](TOOL-CALLING.md#round-5-nvidias-nemotron-35-decision-8b-december-17-2026).
+
+**Round 6: NVIDIA's Nemotron 3.5 Bolt E4B, on Ollama 0.40.23.** The first model to pass all 39
+tool cases, with no planted instruction followed; 34 of Arynwood's 36 evals (Hermes 3: 32), at
+136.5 tokens per second. But thinking makes each routing decision a median 1.7 s (Hermes 3:
+0.12 s), and at 7.6 GB it doesn't fit beside Hermes 3, so using it means replacing it and
+upgrading Ollama. In the security brief it wrote every line right and was the quickest at the
+whole job, 26 seconds. Hermes 3 stays for now.
+[TOOL-CALLING.md](TOOL-CALLING.md#round-6-nvidias-nemotron-35-bolt-e4b-december-17-2026).
 
 **PDF to text for a knowledge base: IBM's Granite Docling V2 against pdftotext.** On 19 pages of
 our own documents, Docling V2 2B kept 69 of 72 table rows together and read two columns in order;

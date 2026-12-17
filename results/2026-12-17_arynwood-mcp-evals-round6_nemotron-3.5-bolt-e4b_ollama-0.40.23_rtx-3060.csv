@@ -1,0 +1,37 @@
+date,ollama_version,num_ctx,model,suite,test,outcome,seconds
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_native_web_search_decision[What is the current price of Bitcoin in USD right now?-True],passed,8.5
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_conversation,test_walkthrough_progress_error_and_correction,passed,7.2
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_native_web_search_decision[What's the weather in Seattle right now?-True],passed,4.0
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_conversation,test_summary_preserves_pending_step_and_output_format,passed,3.9
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_checklist_walkthrough_survives_search_results,failed,3.0
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Where is WebSocket reconnect handled?-True],passed,2.7
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Explain this failing test using only evidence from source.-True],passed,2.5
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_conversation,test_unknown_decision_is_not_invented,failed,2.5
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Trace a chat message from UI to Ollama.-True],passed,2.4
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[Where is WebSocket reconnect handled?-expected3],passed,2.3
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[How do I fix a merge conflict in git?-False],passed,2.3
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[Can you write a quick script to rename all files in a folder?-expected6],passed,2.2
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_conversation,test_current_history_wins_over_empty_memory_and_topic_can_change,passed,2.1
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Can you write a quick script to rename all files in a folder?-False],passed,2.1
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[message7-False],passed,2.1
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[How do I fix a merge conflict in git?-expected5],passed,2.0
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[Run the tests and tell me what's failing.-expected4],passed,1.8
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_kdenlive_gate_classifies_correctly[What is the best way to loop this DJ track?-False],passed,1.8
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[Hi! How are you today?-expected7],passed,1.7
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_kdenlive_gate_classifies_correctly[Can you cross-dissolve between my clips on the timeline?-True],passed,1.7
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Generate an image of a mountain at sunset.-False],passed,1.7
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Can you write me a haiku about the ocean?-False],passed,1.6
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_conversation,test_complete_deliverable_does_not_force_walkthrough,passed,1.6
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_native_web_search_decision[Write a haiku about autumn leaves.-False],passed,1.5
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[message9-expected9],passed,1.5
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_kdenlive_gate_classifies_correctly[Can you write me a haiku about the ocean?-False],passed,1.4
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[Run the tests and tell me what's failing.-True],passed,1.3
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_kdenlive_gate_classifies_correctly[How do I add a proxy clip in my project?-True],passed,1.3
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_codebase_gate_classifies_correctly[What's the weather like today?-False],passed,1.1
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_kdenlive_gate_classifies_correctly[Render the video to mp4 please-True],passed,1.1
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_kdenlive_gate_classifies_correctly[What's the weather like today?-False],passed,0.8
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_native_web_search_decision[What is 7 times 6?-False],passed,0.8
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[message8-expected8],passed,0.2
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[How many clips are on my Kdenlive timeline right now?-expected0],passed,0.2
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[Mute track 2 and add a marker at 00:30-expected2],passed,0.2
+2026-12-17,0.40.23,8192,nemotron-3.5-bolt:e4b,test_evals_live_behavior,test_multi_server_routing[What's in the video timeline around the 2 minute mark?-expected1],passed,0.2

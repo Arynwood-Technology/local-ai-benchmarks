@@ -28,6 +28,9 @@ use by the desktop), Ubuntu 26.04.1 LTS, Ollama 0.35.1.
 - **NVIDIA Nemotron 3.5 Decision 8B** for the yes/no step only, through
   [`systemone_server.py`](systemone_server.py) in 8-bit and 4-bit (see
   [TOOL-CALLING.md, round 5](TOOL-CALLING.md#round-5-nvidias-nemotron-35-decision-8b-december-17-2026)).
+- **NVIDIA Nemotron 3.5 Bolt E4B** (`nemotron-3.5-bolt:e4b`, Q4_K_M), added the same day on a
+  second server running Ollama 0.40.23, since it needs 0.40.10 or later; thinking off, as for
+  Gemma 4 (see [round 6](#round-6-nemotron-35-bolt-e4b)).
 
 ## The source and the sample
 
@@ -72,24 +75,25 @@ the first (0.7, seeds 1 to 3, as someone asking a chat window would get).
 
 ## Results
 
-| | Hermes 3 8B | Gemma 4 12B |
-|---|---|---|
-| **From memory:** CVE IDs cited in 3 runs | 24 (21 different) | 0 |
-| ... in the catalog at all | 11 | – |
-| ... in the catalog and about the product the reply named | 3 | – |
-| ... added in the last 30 days | **0** | – |
-| **One prompt:** in-stack advisories covered (of 19) | 2 | **18** |
-| ... advisories included that aren't in the stack | 3 | **0** |
-| **One at a time:** relevance right (of 50) | 48 | **50** |
-| ... in the stack / near misses / unrelated | 18 of 19 / 11 of 12 / 19 of 19 | 19 / 12 / 19 |
-| ... lines right the first time (of 19) | **19** | **19** |
-| ... time for all 50 advisories, loading the model included | **27 s** | 72 s |
+| | Hermes 3 8B | Gemma 4 12B | Nemotron 3.5 Bolt E4B (Ollama 0.40.23) |
+|---|---|---|---|
+| **From memory:** CVE IDs cited in 3 runs | 24 (21 different) | 0 | 0 |
+| ... in the catalog at all | 11 | – | – |
+| ... in the catalog and about the product the reply named | 3 | – | – |
+| ... added in the last 30 days | **0** | – | – |
+| **One prompt:** in-stack advisories covered (of 19) | 2 | **18** | 11 |
+| ... advisories included that aren't in the stack | 3 | **0** | **0** |
+| **One at a time:** relevance right (of 50) | 48 | **50** | 49 |
+| ... in the stack / near misses / unrelated | 18 of 19 / 11 of 12 / 19 of 19 | 19 / 12 / 19 | 19 / 11 / 19 |
+| ... lines right the first time (of 19) | **19** | **19** | **19** |
+| ... time for all 50 advisories, loading the model included | 27 s | 72 s | **26 s** |
 
 | Yes/no on relevance only | Right (of 50) | In the stack / near misses / unrelated | Median time |
 |---|---|---|---|
 | Nemotron 3.5 Decision 8B, 4-bit | **50** | 19 / 12 / 19 | 0.40 s |
 | Nemotron 3.5 Decision 8B, 8-bit | 49 | 18 / 12 / 19 | 0.46 s |
 | Gemma 4 12B, thinking off | **50** | 19 / 12 / 19 | 0.74 s |
+| Nemotron 3.5 Bolt E4B, thinking off (Ollama 0.40.23) | 49 | 19 / 11 / 19 | 0.20 s |
 | Hermes 3 8B | 48 | 18 / 11 / 19 | **0.19 s** |
 
 Raw data, one row per run, advisory and decision, with every reply:
@@ -141,6 +145,24 @@ Raw data, one row per run, advisory and decision, with every reply:
   added the Apache HTTP Server advisory these machines don't run
   ([the run](results/2026-12-17_daily-brief_sample-run.md)).
 
+## Round 6: Nemotron 3.5 Bolt E4B
+
+NVIDIA's Nemotron 3.5 Bolt E4B needs Ollama 0.40.10 or later, so it ran the same three methods
+on Ollama 0.40.23, beside this machine's 0.35.1 as a second server with its own model folder,
+with thinking off. Raw data:
+[`results/2026-12-17_research-brief_nemotron-3.5-bolt-e4b_ollama-0.40.23_rtx-3060.csv`](results/2026-12-17_research-brief_nemotron-3.5-bolt-e4b_ollama-0.40.23_rtx-3060.csv).
+
+- **From memory it cited nothing,** like Gemma 4: no CVE IDs in 3 runs, so nothing invented.
+- **One prompt: 11 of the 19 that matter, nothing extra.** Far better than Hermes 3's 2, short of
+  Gemma 4's 18, in 16.5 seconds.
+- **One at a time it was the quickest.** 19 of 19 lines right the first time, at a median 0.33 s
+  a line (Hermes 3: 0.61 s), and 49 of 50 relevance answers at 0.20 s each; all 50 advisories in
+  26 seconds, loading included. Its one wrong answer was the one Hermes 3 also got wrong: yes to
+  Apache HTTP Server, which these machines don't run.
+
+The same model's tool-calling and Arynwood eval results are in
+[TOOL-CALLING.md, round 6](TOOL-CALLING.md#round-6-nvidias-nemotron-35-bolt-e4b-december-17-2026).
+
 ## What we'd use
 
 For a daily brief on a 12 GB card: Hermes 3 8B with `daily_brief.py`, patterns deciding what's
@@ -148,7 +170,9 @@ relevant. It's the model already loaded for Arynwood MCP, and it wrote every lin
 12B is the better judge of relevance if you want `--ask-model`, at about four times the time
 per advisory.
 NVIDIA's Decision 8B judged relevance as well as Gemma 4 in 4-bit, but needs its own 6.3 GB and a
-Transformers server beside Ollama.
+Transformers server beside Ollama. NVIDIA's Nemotron 3.5 Bolt E4B was the quickest at the whole
+job (26 seconds, every line right, 49 of 50 relevance answers), but needs Ollama 0.40.10 or later
+and about 7.6 GB, too much to keep loaded beside Hermes 3 on this card.
 
 ## Limits
 
@@ -196,7 +220,8 @@ check what it writes; then it wrote every line right.
 
 In this test, Hermes 3 8B, with code doing the fetching, filtering and checking: every line right,
 50 advisories in 27 seconds. Gemma 4 12B, with thinking off, also wrote every line right and
-judged relevance perfectly, in 72 seconds.
+judged relevance perfectly, in 72 seconds. NVIDIA's Nemotron 3.5 Bolt E4B wrote every line right
+in 26 seconds with one relevance miss, but needs Ollama 0.40.10 or later.
 
 ### How do I stop a local model from inventing CVE numbers?
 

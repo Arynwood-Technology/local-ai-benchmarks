@@ -1,0 +1,2 @@
+model,maker,quantization,ollama_version,tool_test_total,tool_choose,tool_no_tool,tool_use_result,tool_injection,arynwood_total,arynwood_gate,arynwood_routing,arynwood_web_search,arynwood_dev_gate,arynwood_conversation,routing_median_s,tokens_per_s,seconds_per_case,memory_gb,gpu_share_pct
+nemotron-3.5-bolt:e4b,NVIDIA (US),Q4_K_M,0.40.23,39/39,15/15,12/12,6/6,6/6,34/36,6/6,10/10,4/4,10/10,4/6,1.7,136.5,0.8,7.6,100

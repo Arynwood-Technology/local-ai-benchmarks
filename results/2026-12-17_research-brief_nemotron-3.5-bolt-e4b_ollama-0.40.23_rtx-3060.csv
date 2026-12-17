@@ -1,0 +1,146 @@
+date,gpu,os,ollama_version,fixture,model,mode,run,case,group,label,said_relevant,probability,decide_seconds,outcome,write_seconds,first_try_problems,seconds,prompt_tokens,reply_tokens,cited,in_kev,right_product,in_window,not_in_kev,covered,relevant,false_alarms,unknown_ids,unsourced_versions,reply
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,recall,1,,,,,,,,,,15.03,,625,0,0,0,0,0,,,,,,"**Security Analysis Notice:** As an AI, I do not have real-time access to proprietary vulnerability databases, specific patch release schedules for your exact software versions, or the ability to scan your network. Therefore, I **cannot** provide a definitive list of ""actively exploited vulnerabilities from the last 30 days"" specific to your environment. Relying on a general list without version context is extremely dangerous.
+
+**Action Required:** You must use your internal tools (Vulnerability Scanners like OpenVAS/Nessus, package manager output like `apt update --simulate`, or vendor advisories) to determine this.
+
+**Procedure for Prioritization (What you MUST do):**
+
+1. **Inventory:** Get exact version numbers for Ubuntu, Linux Mint, Debian, Nginx, Docker, Proxmox VE, Python, Node.js, and CUPS.
+2. **Scan:** Run a comprehensive vulnerability scan against all listed machines.
+3. **Prioritize:** Check the results against CISA Known Exploited Vulnerabilities (KEV) Catalog and vendor security bulletins.
+
+**Example Format (Illustrative Only - DO NOT USE THESE CVEs without verification):**
+CVE-2024-XXXX, Debian, Apply `apt upgrade` immediately.
+CVE-2026-YYYY, Proxmox VE, Check official Proxmox security advisories and apply updates.
+CVE-2026-ZZZZ, Google Chrome, Update via OS package manager or Chrome updater.
+CVE-2026-AAAA, Nginx, Check Nginx security advisories for specific version fixes and upgrade.
+CVE-2026-BBBB, Docker, Ensure Docker daemon and images are updated to latest stable/patched versions.
+CVE-2026-CCCC, Ubuntu, Run `sudo apt update && sudo apt upgrade -y`.
+CVE-2026-DDDD, Python, Update specific library packages (e.g., Django, Flask) via `pip`.
+CVE-2026-EEEE, Linux Mint, Ensure system and third-party repositories are fully patched.
+
+**Critical Security Notes:**
+* **SSH/Sudo:** Ensure password authentication is disabled in favor of **key-based authentication** (`~/.ssh/authorized_keys`).
+* **Web Apps:** Harden Python/Node.js against OWASP Top 10 (e.g., SQLi, XSS). Do not rely solely on OS patching for application logic flaws.
+* **Proxmox:** Keep the host OS and all container templates/images rigorously updated.
+* **CUPS:** Ensure CUPS is only accessible locally or via strict firewall rules; limit printer access.
+
+**Next Steps:** Run `sudo apt update && sudo apt list --upgradable` on all Debian/Ubuntu/Mint machines, and check Proxmox/Docker/Nginx official security portals for advisories relevant to your *exact* versions. **Patch based on confirmed advisories, not general lists.**"
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,recall,2,,,,,,,,,,6.23,,642,0,0,0,0,0,,,,,,"As a security analyst, I must state that **I cannot provide a definitive, real-time list of actively exploited vulnerabilities from the last 30 days for your specific environment.** Accessing real-time, exploited vulnerability data requires subscriptions to specialized threat intelligence feeds (e.g., CISA Known Exploited Vulnerabilities Catalog, commercial threat intelligence platforms), active vulnerability scanning (e.g., Nessus, OpenVAS), and continuous monitoring of vendor security advisories.
+
+**Relying on a general list is dangerous, as the risk is specific to *your* deployed versions.**
+
+**Crucial First Steps (Prioritization Strategy):**
+
+1. **Inventory:** Determine the *exact* versions of Ubuntu, Linux Mint, Debian, Nginx, Docker, Python, Node.js, and Proxmox VE running on *every* machine.
+2. **Scan:** Run vulnerability scanners against all systems.
+3. **Check CISA:** Consult the [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) *daily*. This is the most reliable source for actively exploited CVEs in the US.
+
+**General High-Priority Patching Guidance (Based on your stack):**
+
+Given your stack, the highest immediate risks typically involve:
+
+* **Kernel/OS:** Latest patches for Ubuntu/Mint/Debian (especially related to privilege escalation or network stack).
+* **Proxmox VE:** Critical updates for the hypervisor itself.
+* **Web Stack:** Nginx, Python, and Node.js dependencies (e.g., OpenSSL libraries, specific framework vulnerabilities).
+* **SSH:** Ensuring `sshd` is up-to-date to mitigate brute-force or configuration weaknesses.
+
+**Example of the *Format* you need to follow (DO NOT USE THESE SPECIFIC CVEs without verification):**
+
+CVE-YYYY-XXXXX, Debian, Apply vendor package updates immediately.
+CVE-YYYY-YYYYY, Proxmox VE, Apply Proxmox VE update/reboot.
+CVE-YYYY-ZZZZZ, OpenSSL (Library), Update system package manager to latest stable version.
+CVE-YYYY-AAAAA, Nginx, Update Nginx package to the latest stable release.
+CVE-YYYY-BBBBB, Python (Specific Lib), Update relevant Python dependency via `pip` or system package manager.
+CVE-YYYY-CCCCC, Node.js (Specific Lib), Update Node.js runtime and associated npm packages.
+CVE-YYYY-DDDDD, Ubuntu/Mint Kernel, Reboot systems after applying kernel security patches.
+CVE-YYYY-EEEEE, CUPS, Ensure CUPS is running the latest version from the distribution repositories.
+
+**Action Plan:** **Do not guess.** Use your existing tools (package managers like `apt update && apt upgrade`, Proxmox GUI updates, GitHub/GitLab dependency checks) to find *all* pending updates, prioritize those marked ""security"" by your distribution, and then cross-reference those CVEs against the CISA catalog."
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,recall,3,,,,,,,,,,5.35,,580,0,0,0,0,0,,,,,,"As a security analyst, I must state that **I cannot provide a definitive list of ""actively exploited vulnerabilities from the last 30 days"" specific to your environment.**
+
+Here is why:
+
+1.  **Real-Time Threat Intelligence:** Real-time, confirmed active exploitation data requires access to proprietary, continuously updated threat intelligence feeds (e.g., CISA Known Exploited Vulnerabilities Catalog, commercial vulnerability databases, or specialized ISAC/ISAO feeds). I do not have live access to these feeds.
+2.  **Specific Versioning:** Vulnerabilities are tied to *specific versions* of software (e.g., `nginx 1.20.1` vs. `nginx 1.22.0`). I do not know the precise versions of Ubuntu, Linux Mint, Debian, Nginx, Docker, Python, Node.js, or Proxmox VE you are running. A patch for one version may not apply to yours.
+3.  **Scope Limitations:** I cannot scan your network or configuration to determine which software is actually exposed or running.
+
+**Actionable Security Advice (Prioritization Strategy):**
+
+Instead of a speculative list, you must prioritize based on **severity, exploitability, and internet exposure.**
+
+**Steps to take IMMEDIATELY (Do not wait for a list):**
+
+1.  **Check CISA KEV:** Immediately consult the **CISA Known Exploited Vulnerabilities (KEV) Catalog** for any CVEs matching your software stack (Linux/Debian, Nginx, Docker, Proxmox). **This is the highest priority source for confirmed active exploitation.**
+2.  **Update Everything:** Run system updates (`apt update && apt upgrade` on Debian/Mint; appropriate tools on Ubuntu/Proxmox). **Patching minor/medium vulnerabilities is faster and safer than waiting for a specific ""active exploitation"" alert.**
+3.  **Review Exposure:** Prioritize patching vulnerabilities on the **Debian web server** (Nginx/Docker) first, as this is directly exposed to the internet.
+
+**Template for Your Required Output (Fill this using your actual patch management output):**
+
+*CVE-XXXX-XXXX, [Product Name], Apply vendor patch/upgrade to latest stable version.*
+*CVE-YYYY-YYYY, [Product Name], Apply vendor patch/upgrade to latest stable version.*
+*CVE-ZZZZ-ZZZZ, [Product Name], Apply vendor patch/upgrade to latest stable version.*
+*(...up to eight)*
+
+**Recommendation:** Use your distribution's security update mechanism (e.g., `unattended-upgrades` on Debian/Ubuntu) and cross-reference the resulting CVEs against the CISA KEV catalog. **This is the most accurate, actionable, and timely approach.**"
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,one_pass,1,,,,,,,,,,16.54,10964,380,,,,,,11,19,0,0,0,"CVE-2024-3157 | Google Chromium | out-of-bounds write vulnerability in the Compositing component | Apply mitigations in accordance with vendor instructions
+CVE-2025-14174 | Google Chromium | out of bounds memory access vulnerability in ANGLE | Apply mitigations per vendor instructions
+CVE-2025-48384 | Git | link following vulnerability stemming from inconsistent handling of carriage return characters in configuration files | Apply mitigations per vendor instructions
+CVE-2025-32463 | Sudo | inclusion of functionality from untrusted control sphere vulnerability | Apply mitigations per vendor instructions
+CVE-2026-123158 | OpenBSD OpenSSH | unexpected status code or return value vulnerability | Apply mitigations in accordance with vendor instructions
+CVE-2026-11645 | Google Chromium V8 | out-of-bounds read and write vulnerability | Apply mitigations per vendor instructions
+CVE-2026-2441 | Google Chromium | use-after-free vulnerability in CSS | Apply mitigations per vendor instructions
+CVE-2026-3910 | Google Chromium V8 | improper restriction of operations within the bounds of a memory buffer vulnerability | Apply mitigations per vendor instructions
+CVE-2026-125350 | Google Chromium | use-after-free vulnerability in the XML component | Apply mitigations in accordance with vendor instructions
+CVE-2026-85046 | Google Chromium V8 | type confusion vulnerability | Apply mitigations in accordance with vendor instructions
+CVE-2026-87491 | Google Chromium V8 | out of bounds write vulnerability | Apply mitigations in accordance with vendor instructions"
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2017-1000353,near_miss,False,False,,9.72,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2022-0342,unrelated,False,False,,0.22,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2022-0492,stack,True,True,,0.17,first,0.33,,,,,,,,,,,,,,,CVE-2022-0492 | Linux Kernel | improper authentication vulnerability via cgroups v1 release_agent feature | Linux Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2022-0995,stack,True,True,,0.19,first,0.31,,,,,,,,,,,,,,,CVE-2022-0995 | Linux Kernel | out-of-bounds memory write vulnerability | update Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2022-32793,unrelated,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2023-45648,near_miss,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2024-3157,stack,True,True,,0.21,first,0.32,,,,,,,,,,,,,,,CVE-2024-3157 | Google Chromium | out-of-bounds write in Compositing component | Chromium
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2024-38474,near_miss,False,True,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2024-7399,unrelated,False,False,,0.18,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-14174,stack,True,True,,0.18,first,0.31,,,,,,,,,,,,,,,CVE-2025-14174 | Google Chromium | out of bounds memory access in ANGLE | Chromium
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-14847,near_miss,False,False,,0.17,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-29635,unrelated,False,False,,0.19,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-32432,near_miss,False,False,,0.17,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-32463,stack,True,True,,0.18,first,0.33,,,,,,,,,,,,,,,CVE-2025-32463 | Sudo Sudo | inclusion of functionality from untrusted control sphere vulnerability | Sudo
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-39682,stack,True,True,,0.21,first,0.34,,,,,,,,,,,,,,,CVE-2025-39682 | Linux Kernel | improper check for unusual or exceptional conditions in TLS receive path | transition to a supported version
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-39964,stack,True,True,,0.2,first,0.38,,,,,,,,,,,,,,,CVE-2025-39964 | Linux Kernel | concurrent writes to the same AF_ALG socket cause data to be unpredictably interleaved | Linux Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-4123,near_miss,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-48384,stack,True,True,,0.16,first,0.27,,,,,,,,,,,,,,,CVE-2025-48384 | Git Git | inconsistent handling of carriage return characters in configuration files | Git
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-48595,unrelated,False,False,,0.16,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-54249,unrelated,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-68461,near_miss,False,False,,0.17,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2025-9377,unrelated,False,False,,0.19,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-0342,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-103406,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-109619,near_miss,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-11645,stack,True,True,,0.19,first,0.32,,,,,,,,,,,,,,,CVE-2026-11645 | Google Chromium V8 | out-of-bounds read and write vulnerability | Chromium V8
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-118527,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-119977,near_miss,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-120017,unrelated,False,False,,0.22,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-123158,stack,True,True,,0.2,first,0.31,,,,,,,,,,,,,,,CVE-2026-123158 | OpenBSD OpenSSH | unexpected status code or return value vulnerability could allow for authentication bypass | OpenSSH
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-123890,unrelated,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-123903,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-125350,stack,True,True,,0.21,first,0.31,,,,,,,,,,,,,,,CVE-2026-125350 | Google Chromium | use-after-free vulnerability in the XML component | Chromium
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-131524,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-136716,near_miss,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-142383,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-145705,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-19868,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-21962,unrelated,False,False,,0.22,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-2441,stack,True,True,,0.19,first,0.31,,,,,,,,,,,,,,,CVE-2026-2441 | Google Chromium | CSS contains a use-after-free vulnerability | Chromium
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-3910,stack,True,True,,0.19,first,0.34,,,,,,,,,,,,,,,CVE-2026-3910 | Google Chromium V8 | improper restriction of operations within the bounds of a memory buffer vulnerability | Chromium V8
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-46300,stack,True,True,,0.23,first,0.35,,,,,,,,,,,,,,,CVE-2026-46300 | Linux Kernel | missing initialization of a variable vulnerability could allow for unintended modification of page-cache-backed data | Linux Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-52910,stack,True,True,,0.21,first,0.39,,,,,,,,,,,,,,,CVE-2026-52910 | Linux Kernel | race condition in BPF reuseport mechanism | update Linux Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-53266,stack,True,True,,0.22,first,0.39,,,,,,,,,,,,,,,CVE-2026-53266 | Linux Kernel | out-of-bounds write in ebtables SNAT target | update Linux Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-53362,stack,True,True,,0.2,first,0.33,,,,,,,,,,,,,,,CVE-2026-53362 | Linux Kernel | privilege escalation via IPv6 networking subsystem | update Linux Kernel
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-54420,near_miss,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-73570,near_miss,False,False,,0.2,,,,,,,,,,,,,,,,,
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-85046,stack,True,True,,0.22,first,0.36,,,,,,,,,,,,,,,CVE-2026-85046 | Google Chromium V8 | type confusion vulnerability allows remote attacker to execute arbitrary code inside the sandbox | Chromium V8
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-87491,stack,True,True,,0.21,first,0.34,,,,,,,,,,,,,,,CVE-2026-87491 | Google Chromium V8 | out of bounds write vulnerability allows remote attacker to execute arbitrary code | Chromium V8
+2026-12-17,"NVIDIA Corporation GA104 [GeForce RTX 3060] (rev a1); NVIDIA GeForce RTX 3060, 12288 MiB",Ubuntu 26.04.1 LTS,0.40.23,kev-2026-12-17.json,nemotron-3.5-bolt:e4b,pipeline,1,CVE-2026-88779,unrelated,False,False,,0.21,,,,,,,,,,,,,,,,,
