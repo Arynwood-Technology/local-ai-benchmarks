@@ -163,6 +163,89 @@ with thinking off. Raw data:
 The same model's tool-calling and Arynwood eval results are in
 [TOOL-CALLING.md, round 6](TOOL-CALLING.md#round-6-nvidias-nemotron-35-bolt-e4b-december-17-2026).
 
+## A decision model with a small writer
+
+Can NVIDIA's Decision 8B in 4-bit judge relevance while a small chat model writes the lines, do
+better than Hermes 3 8B alone, and fit on the one card? Everything is as in the one-at-a-time
+method above: the same fixture, stack file, yes/no question for the decision model, writer
+prompt, retry and checker, at temperature 0 with seed 42 and a 4,096-token context, with lines
+written for the same 19 advisories. Patterns stay `daily_brief.py`'s default; this test doesn't
+change the script. [`brief_pair.py`](brief_pair.py) runs it:
+
+1. The card's memory with nothing loaded (the desktop's share: 268 MiB at the start).
+2. Decision 8B's server starts and answers all 50 advisories alone.
+3. Each writer loads beside it, then every advisory goes to Decision 8B and, if it is one of the
+   19, to the writer. Memory is measured with both models loaded, not added up from separate runs.
+4. The server stops, and Hermes 3 does both jobs alone, as in the main results.
+
+`nvidia-smi` sampled the card every 200 ms; once a second the script recorded each process's
+memory and the models Ollama had loaded. Nothing else loaded during any phase. Two more runs
+followed on the same day: `phi4-mini` again (see below), and Hermes 3 as the writer beside
+Decision 8B, to measure whether the two fit together (the desktop held 414 MiB that time).
+Every line was then read against its advisory by hand (one reader) and marked right, imprecise
+(loosely worded but not false) or wrong.
+
+| Writer (Ollama tag) | Maker | Quantization | Parameters | Download | Ollama ID | Its memory on the card |
+|---|---|---|---|---|---|---|
+| `llama3.2:3b` | Meta | Q4_K_M | 3.2B | 2.02 GB | a80c4f17acd5 | 2,568 MiB |
+| `phi4-mini:3.8b` | Microsoft | Q4_K_M | 3.8B | 2.49 GB | 78fad5d182a7 | 3,076 MiB |
+| `gemma3:4b` | Google | Q4_K_M | 3.9B, plus a 420M image encoder | 3.35 GB | 68ceab7e468a | 3,766 MiB |
+| `hermes3:8b` | Nous Research, on Meta Llama 3.1 | Q4_0 | 8.0B | 4.66 GB | 4f6b83f30b62 | 4,910 MiB alone |
+
+Decision 8B 4-bit (revision cb83b36, bitsandbytes nf4 in Transformers 5.27.1) held 6,422 MiB.
+
+| Setup | Relevance right (of 50) | Costly misses | False alarms | Lines right first try (of 19) | Retries | Fallbacks | Wrong-meaning lines | Median relevance time | Brief time, models loaded | Brief time, from cold | Peak VRAM | Writer on the GPU | Fits 11.6 GB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Decision 8B + `llama3.2:3b` | **50** | **0** | **0** | 15 | 3 | 1 | 0 | 0.41 s | 27.8 s | 48.3 s | 9.05 GB | 100% | yes |
+| Decision 8B + `phi4-mini:3.8b` | **50** | **0** | **0** | **19** | 0 | 0 | **0** | 0.41 s | 40.2 s (27.4 s repeated) | 68.2 s (48.1 s) | 9.55 GB | 100% | yes |
+| Decision 8B + `gemma3:4b` | **50** | **0** | **0** | **19** | 0 | 0 | 1 | 0.41 s | 28.8 s | 58.2 s | 10.22 GB | 100% | yes |
+| Decision 8B + `hermes3:8b` | **50** | **0** | **0** | **19** | 0 | 0 | **0** | 0.40 s | 61.9 s | 85.2 s | 10.58 GB | 76% | **no** |
+| `hermes3:8b` alone | 48 | 1 | 1 | **19** | 0 | 0 | **0** | **0.19 s** | **21.4 s** | **31.1 s** | **5.06 GB** | 100% | yes |
+
+Peak VRAM is the whole card's highest reading with both models loaded, the desktop included. A
+costly miss is an advisory that affects the machines judged as not affecting them. Brief time
+with models loaded is the 50 relevance answers plus the 19 lines; from cold it adds starting
+Decision 8B's server (16.8 s, most of it quantizing the weights) and loading the writer.
+
+- **Decision 8B got all 50 in every pass:** 8 passes over 3 server starts, with identical
+  probabilities each time and the same as in its first run. The lowest probability for an
+  advisory that matters was 0.80 (the OpenSSH authentication bypass), and the highest for one
+  that doesn't was 0.012, so none fell between 0.35 and 0.65 where a threshold would have a
+  close call to make.
+- **Every small writer fit beside it, measured together:** 9.05 to 10.22 GB, each writer fully on
+  the GPU at the brief's context, leaving 1.4 to 2.6 GB of the 11.6 GB.
+- **Hermes 3 didn't.** Beside Decision 8B, Ollama put 76% of it on the GPU and ran the rest on
+  the processor. Its answers were still right (19 of 19 lines, 5 worded differently and none
+  wrong), but the brief took 61.9 s with both loaded, three times Hermes 3 alone. Round 5's
+  estimate from separate peaks holds.
+- **`phi4-mini` matched Hermes 3's lines:** 19 right the first time, none wrong in meaning. Its
+  lines often name only the kind of flaw: for the OpenSSH advisory it wrote "Unexpected status
+  code or return value vulnerability" and left out that it allows an authentication bypass,
+  which Hermes 3's line says. Its first pass took 40.2 s because one line took 13.4 s; a second
+  pass wrote the same 19 lines in 27.4 s, with that line at 0.54 s.
+- **`gemma3:4b` wrote one line wrong.** For a Git advisory it wrote "Inconsistent link
+  handling"; the advisory says Git handles carriage return characters in configuration files
+  inconsistently, which leads to link following. The checker can't see that. One more line, about
+  the Linux kernel's TLS receive path, was imprecise.
+- **`llama3.2:3b` made up a version number on 4 first tries,** such as "Update to Sudo 1.10.39
+  or later" and "Update to OpenSSH 9.3 or later". The checker caught all four: three were fixed
+  on the retry and one was replaced by the catalog's own text. One line, about sudo, was
+  imprecise.
+- **Hermes 3 alone repeated its first run exactly:** the same two relevance misses (the Linux
+  kernel ebtables flaw and Apache HTTP Server) and the same 19 lines, character for character.
+
+**Verdict.** On this set, a decision model with a small writer beat Hermes 3 alone on relevance
+(50 against 48: no missed kernel flaw, no false alarm) and fit on the card with all three
+writers. Decision 8B with `phi4-mini:3.8b` is the pair that matched Hermes 3 on the lines too.
+Hermes 3 alone was faster (21.4 s against 27.4 to 28.8 s loaded, 31.1 s against 48 to 68 s from
+cold), used half the memory, needs no second server, and wrote the most informative lines. In
+`daily_brief.py`'s default the patterns decide relevance, so the pair's gain applies to
+`--ask-model`. One frozen sample of 50 advisories (19 that matter), one stack, one machine, one
+pass per setup (every repeat matched exactly), and one reader for the meaning check.
+
+Raw data: [one row per advisory and setup](results/2026-12-17_brief-pair_decision-8b-int4_rtx-3060.csv),
+[summary](results/2026-12-17_brief-pair_summary_rtx-3060.csv), [meaning review](results/2026-12-17_brief-pair_meaning-review_rtx-3060.csv).
+
 ## What we'd use
 
 For a daily brief on a 12 GB card: Hermes 3 8B with `daily_brief.py`, patterns deciding what's
@@ -170,7 +253,9 @@ relevant. It's the model already loaded for Arynwood MCP, and it wrote every lin
 12B is the better judge of relevance if you want `--ask-model`, at about four times the time
 per advisory.
 NVIDIA's Decision 8B judged relevance as well as Gemma 4 in 4-bit, but needs its own 6.3 GB and a
-Transformers server beside Ollama. NVIDIA's Nemotron 3.5 Bolt E4B did the whole job as fast
+Transformers server beside Ollama; with `phi4-mini:3.8b` writing, the pair judged all 50 and
+wrote all 19 lines right in 9.55 GB, but took longer than Hermes 3 alone
+([above](#a-decision-model-with-a-small-writer)). NVIDIA's Nemotron 3.5 Bolt E4B did the whole job as fast
 as Hermes 3 (26 seconds, every line right, 49 of 50 relevance answers), but needs Ollama 0.40.10 or later
 and about 7.6 GB, too much to keep loaded beside Hermes 3 on this card.
 
@@ -183,7 +268,7 @@ and about 7.6 GB, too much to keep loaded beside Hermes 3 on this card.
   not every CVE that affects your machines, and it lags the first reports by days or weeks.
 - **Patterns miss what you don't list.** A program you run but didn't describe won't be matched.
   `--ask-model` widens the net and brings in the model's mistakes.
-- One machine, one frozen sample of 50 advisories, one stack description, two chat models. The
+- One machine, one frozen sample of 50 advisories, one stack description. The
   relevance labels follow the stack file's patterns; a reasonable person could label one or two
   near misses differently.
 
@@ -208,6 +293,16 @@ python3 research_brief.py hermes3:8b --runs 3 --csv my-brief-results.csv
 python3 research_brief.py --make-fixture --catalog saved-catalog.json   # a new sample from a saved catalog
 ```
 
+A decision model with a small writer (the decision server needs what
+[`systemone_server.py`](systemone_server.py) needs; see TOOL-CALLING.md's round 5):
+
+```bash
+python3 brief_pair.py --decision-host http://127.0.0.1:8090 \
+    --decision-serve 'venv/bin/python systemone_server.py nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16 --bits 4 --port 8090 --revision cb83b363e8cbef0b2345a5f656eee0c5fc820146' \
+    --writers llama3.2:3b,phi4-mini:3.8b,gemma3:4b --control hermes3:8b --csv my-pair.csv --summary my-pair-summary.csv
+python3 brief_pair.py --report my-pair-summary.csv
+```
+
 ## FAQ
 
 ### Can a local AI model tell me which vulnerabilities are being exploited right now?
@@ -222,6 +317,13 @@ In this test, Hermes 3 8B, with code doing the fetching, filtering and checking:
 50 advisories in 27 seconds. Gemma 4 12B, with thinking off, also wrote every line right and
 judged relevance perfectly, in 72 seconds. NVIDIA's Nemotron 3.5 Bolt E4B wrote every line right
 in 26 seconds with one relevance miss, but needs Ollama 0.40.10 or later.
+
+### Can a decision model and a small model share a 12 GB card for the brief?
+
+Yes, in this test. NVIDIA's Decision 8B in 4-bit judging relevance, with Meta's Llama 3.2 3B,
+Microsoft's Phi-4-mini or Google's Gemma 3 4B writing, peaked at 9.05 to 10.22 GB with both
+loaded, and judged all 50 advisories right. Hermes 3 8B beside Decision 8B didn't fit: Ollama
+ran a quarter of it on the processor and the brief took three times as long.
 
 ### How do I stop a local model from inventing CVE numbers?
 

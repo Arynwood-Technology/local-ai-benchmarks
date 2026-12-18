@@ -359,7 +359,10 @@ Raw data: [per decision](results/2026-12-17_decision-routing-round5_nemotron-3.5
   weights while loading.
 - **It doesn't fit beside the chat model on a 12 GB card.** By their separate peaks, the 4-bit
   build (6.3 GB), Hermes 3 (5.4 GB) and the desktop (0.4 GB) need about 12.1 GB; the card has
-  11.6 GB usable. Not tested loaded together.
+  11.6 GB usable. Measured together later the same day, for the security brief at a 4,096-token
+  context: Ollama put 76% of Hermes 3 on the GPU and ran the rest on the processor
+  ([SECURITY-BRIEF.md](SECURITY-BRIEF.md#a-decision-model-with-a-small-writer)), while a 3B to 4B
+  writer fit beside it.
 
 **Does anything change? Hermes 3 stays** in Arynwood MCP's routing step, because one model on one
 card does both the chat and the routing in 0.12 s. Decision 8B made more of these decisions than

@@ -24,6 +24,8 @@ KINDS = {
     "security_brief": "Daily security brief from CISA's exploited-vulnerabilities catalog: one row per recall run, "
                       "one-prompt brief or advisory, scored against the catalog",
     "doc_conversion": "PDF to text for a knowledge base: one row per method and document, scored against the source",
+    "brief_pair": "Security brief with a decision model judging relevance and a small chat model writing the lines: one "
+                  "row per advisory and setup, with the decision model's probability and the line written",
 }
 
 
@@ -37,6 +39,8 @@ def kind(header):
         return "decision_routing"
     if {"suite", "test", "outcome"} <= h:
         return "app_evals"
+    if {"phase", "decider", "writer", "said_relevant"} <= h:
+        return "brief_pair"
     if {"mode", "fixture", "said_relevant"} <= h:
         return "security_brief"
     if {"method", "document", "table_rows"} <= h:

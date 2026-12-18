@@ -49,6 +49,16 @@ upgrading Ollama. In the security brief it wrote every line right, in 26 seconds
 whole job (Hermes 3: 27). Hermes 3 stays for now.
 [TOOL-CALLING.md](TOOL-CALLING.md#round-6-nvidias-nemotron-35-bolt-e4b-december-17-2026).
 
+**A decision model with a small writer, on the security brief.** NVIDIA's Decision 8B in 4-bit
+judging relevance, with Meta's Llama 3.2 3B, Microsoft's Phi-4-mini 3.8B or Google's Gemma 3 4B
+writing the lines, measured with both models loaded on the one card: 50 of 50 relevance answers
+(Hermes 3 alone: 48) in 9.05 to 10.22 GB. Phi-4-mini wrote all 19 lines right; Gemma 3 wrote one
+wrong in meaning, and Llama 3.2 made up a version number on 4 first tries, all caught by the
+checker. Hermes 3 alone was faster (21.4 s against 27 to 29 s) in half the memory, and Hermes 3
+beside Decision 8B didn't fit: a quarter of it ran on the processor and the brief took 62 s.
+[SECURITY-BRIEF.md](SECURITY-BRIEF.md#a-decision-model-with-a-small-writer), with
+[`brief_pair.py`](brief_pair.py).
+
 **PDF to text for a knowledge base: IBM's Granite Docling V2 against pdftotext.** On 19 pages of
 our own documents, Docling V2 2B kept 69 of 72 table rows together and read two columns in order;
 pdftotext kept none of the rows together. On one-column prose pdftotext was as accurate, at 0.01
