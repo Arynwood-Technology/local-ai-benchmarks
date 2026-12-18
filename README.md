@@ -45,8 +45,8 @@ stays.
 tool cases, with no planted instruction followed; 34 of Arynwood's 36 evals (Hermes 3: 32), at
 136.5 tokens per second. But thinking makes each routing decision a median 1.7 s (Hermes 3:
 0.12 s), and at 7.6 GB it doesn't fit beside Hermes 3, so using it means replacing it and
-upgrading Ollama. In the security brief it wrote every line right and was the quickest at the
-whole job, 26 seconds. Hermes 3 stays for now.
+upgrading Ollama. In the security brief it wrote every line right, in 26 seconds for the
+whole job (Hermes 3: 27). Hermes 3 stays for now.
 [TOOL-CALLING.md](TOOL-CALLING.md#round-6-nvidias-nemotron-35-bolt-e4b-december-17-2026).
 
 **PDF to text for a knowledge base: IBM's Granite Docling V2 against pdftotext.** On 19 pages of

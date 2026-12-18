@@ -155,9 +155,9 @@ with thinking off. Raw data:
 - **From memory it cited nothing,** like Gemma 4: no CVE IDs in 3 runs, so nothing invented.
 - **One prompt: 11 of the 19 that matter, nothing extra.** Far better than Hermes 3's 2, short of
   Gemma 4's 18, in 16.5 seconds.
-- **One at a time it was the quickest.** 19 of 19 lines right the first time, at a median 0.33 s
+- **One at a time it matched Hermes 3.** 19 of 19 lines right the first time, at a median 0.33 s
   a line (Hermes 3: 0.61 s), and 49 of 50 relevance answers at 0.20 s each; all 50 advisories in
-  26 seconds, loading included. Its one wrong answer was the one Hermes 3 also got wrong: yes to
+  26 seconds, loading included (Hermes 3: 27). Its one wrong answer was the one Hermes 3 also got wrong: yes to
   Apache HTTP Server, which these machines don't run.
 
 The same model's tool-calling and Arynwood eval results are in
@@ -170,8 +170,8 @@ relevant. It's the model already loaded for Arynwood MCP, and it wrote every lin
 12B is the better judge of relevance if you want `--ask-model`, at about four times the time
 per advisory.
 NVIDIA's Decision 8B judged relevance as well as Gemma 4 in 4-bit, but needs its own 6.3 GB and a
-Transformers server beside Ollama. NVIDIA's Nemotron 3.5 Bolt E4B was the quickest at the whole
-job (26 seconds, every line right, 49 of 50 relevance answers), but needs Ollama 0.40.10 or later
+Transformers server beside Ollama. NVIDIA's Nemotron 3.5 Bolt E4B did the whole job as fast
+as Hermes 3 (26 seconds, every line right, 49 of 50 relevance answers), but needs Ollama 0.40.10 or later
 and about 7.6 GB, too much to keep loaded beside Hermes 3 on this card.
 
 ## Limits
