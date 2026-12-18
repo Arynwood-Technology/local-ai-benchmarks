@@ -107,7 +107,10 @@ Raw data, one row per run, advisory and decision, with every reply:
   ID, CVE-2021-34527, was the Windows Print Spooler in one run, an OpenSSL flaw in the next and an
   OpenSSH flaw in the third; CVE-2021-37973, a Chromium bug, became a Git one. The newest real
   entry it cited was added to the catalog in May 2023, which is about where its training data
-  ends. Nothing in the reply says so.
+  ends. Nothing in the reply says so. The real answer, from the catalog on December 17, 2026: 72
+  vulnerabilities added in the last 30 days, 53 of them with 2026 IDs and none from 2021, the
+  newest added that day for Drupal Core, Barracuda's Email Security Gateway and Ping Identity's
+  PingAM ([results/2026-12-17_kev-last-30-days.csv](results/2026-12-17_kev-last-30-days.csv)).
 - **Gemma 4 12B declined instead of inventing.** In every run it said it has no live feed, then
   listed kinds of vulnerabilities with placeholder IDs such as "CVE-2024-XXXX". That's honest,
   and still not a brief.
@@ -308,8 +311,9 @@ python3 brief_pair.py --report my-pair-summary.csv
 ### Can a local AI model tell me which vulnerabilities are being exploited right now?
 
 Not from memory. Hermes 3 8B cited 24 CVE IDs for "the last 30 days" in December 2026: all from
-2021, 13 not in CISA's catalog at all. Give it today's advisories instead, one at a time, and
-check what it writes; then it wrote every line right.
+2021, 13 not in CISA's catalog at all. The catalog itself listed 72 for those 30 days, 53 with
+2026 IDs and none from 2021. Give the model today's advisories instead, one at a time, and check
+what it writes; then it wrote every line right.
 
 ### Which local model is best for a daily security brief on a 12 GB GPU?
 

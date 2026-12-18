@@ -18,7 +18,8 @@ Ollama 0.35.1.
 
 **Can a local 8B model write a daily security brief?** Not from memory: asked for the last 30
 days' exploited vulnerabilities, Hermes 3 8B cited 24 CVE IDs, all from 2021 and 13 not in CISA's
-catalog at all. Not from one long prompt either: given 50 advisories at once, it covered 2 of the
+catalog at all, while the catalog listed 72 for those 30 days, 53 with 2026 IDs and none from
+2021. Not from one long prompt either: given 50 advisories at once, it covered 2 of the
 19 that applied (Gemma 4 12B covered 18). One advisory at a time, with code checking every CVE ID
 and version, it wrote all 19 lines right the first time, 50 advisories in 27 seconds
 including loading the model.
